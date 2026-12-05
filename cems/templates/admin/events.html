@@ -4,6 +4,7 @@
 <div class="card">
   <h1>Review events</h1>
   <p class="muted">New events wait here until an admin approves them. Only approved events appear in the public event list.</p>
+  <p><a class="btn" href="{{ url_for('admin.manage_users') }}">Manage users</a></p>
 </div>
 {% if events %}
   {% for event in events %}

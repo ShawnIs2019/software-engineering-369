@@ -23,10 +23,12 @@ def create_app(test_config=None):
 
     db.init_app(app)
 
-    from cems import models  # noqa: F401  (registers the User table)
+    from cems import models  # noqa: F401  (registers the User and Event tables)
     from cems.auth import auth_bp
+    from cems.events import events_bp
 
     app.register_blueprint(auth_bp)
+    app.register_blueprint(events_bp)
 
     with app.app_context():
         db.create_all()

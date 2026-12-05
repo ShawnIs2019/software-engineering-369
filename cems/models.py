@@ -10,6 +10,18 @@ ORGANIZER = "organizer"
 ADMIN = "admin"
 ROLES = (STUDENT, ORGANIZER, ADMIN)
 
+# Event categories students can filter by (Requirements FR3).
+CATEGORIES = (
+    "Academic",
+    "Arts & Culture",
+    "Career",
+    "Club / Organization",
+    "Social",
+    "Sports",
+    "Workshop",
+    "Other",
+)
+
 
 class User(db.Model):
     __tablename__ = "users"
@@ -30,3 +42,27 @@ class User(db.Model):
 
     def __repr__(self) -> str:
         return f"<User {self.email} ({self.role})>"
+
+
+class Event(db.Model):
+    """A campus event. One organizer creates it; many students may register (PR: RSVP)."""
+
+    __tablename__ = "events"
+
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(200), nullable=False)
+    description = db.Column(db.Text, nullable=False, default="")
+    starts_at = db.Column(db.DateTime, nullable=False, index=True)
+    location = db.Column(db.String(200), nullable=False)
+    capacity = db.Column(db.Integer, nullable=False)
+    category = db.Column(db.String(50), nullable=False, default="Other")
+    organizer_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    # "approved" for now, so every event an organizer creates is public.
+    # Admin approval (FR7) will use this same column in a later PR.
+    status = db.Column(db.String(20), nullable=False, default="approved")
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
+    organizer = db.relationship("User", backref="organized_events")
+
+    def __repr__(self) -> str:
+        return f"<Event {self.title} ({self.starts_at})>"

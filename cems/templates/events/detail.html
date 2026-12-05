@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ event.title }}</h1>
+  <p><span class="tag">{{ event.category }}</span></p>
+  <p class="event-meta">{{ event.starts_at.strftime('%a, %b %d, %Y at %I:%M %p') }}</p>
+  <p class="event-meta">{{ event.location }}</p>
+  <p class="event-meta">Capacity: {{ event.capacity }} &middot; Organized by {{ event.organizer.name }}</p>
+  <p>{{ event.description }}</p>
+  {% if can_manage %}
+    <p>
+      <a class="btn" href="{{ url_for('events.edit_event', event_id=event.id) }}">Edit event</a>
+    </p>
+    <form method="post" action="{{ url_for('events.delete_event', event_id=event.id) }}">
+      <button type="submit">Delete event</button>
+    </form>
+  {% endif %}
+  <p class="muted">Registration (RSVP) is coming in the next update.</p>
+</div>
+{% endblock %}

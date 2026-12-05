@@ -4,6 +4,7 @@ import os
 from flask import Flask, redirect, session, url_for
 from flask_sqlalchemy import SQLAlchemy
 
+
 db = SQLAlchemy()
 
 

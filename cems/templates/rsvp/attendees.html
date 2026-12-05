@@ -5,6 +5,7 @@
   <h1>Attendees: {{ event.title }}</h1>
   <p class="event-meta">{{ event.starts_at.strftime('%a, %b %d, %Y at %I:%M %p') }} &middot; {{ event.location }}</p>
   <p><strong>{{ registrations|length }} of {{ event.capacity }}</strong> spots filled.</p>
+  <p><a class="btn" href="{{ url_for('checkin.check_in_page', event_id=event.id) }}">Check in</a></p>
 </div>
 {% if registrations %}
   <div class="card">

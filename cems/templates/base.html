@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Campus Event Management System{% endblock %} | Bowie State University</title>
+  <style>
+    :root { --black: #111111; --gold: #fdb913; --grey: #f4f4f4; --red: #b00020; --green: #1e7d32; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: var(--grey); color: #222; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 1rem; }
+    header { background: var(--black); color: #fff; padding: 1rem 0; }
+    header .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
+    header a.brand { color: var(--gold); font-weight: bold; font-size: 1.2rem; text-decoration: none; }
+    header nav a { color: #fff; text-decoration: none; margin-right: 1rem; }
+    header nav a:hover { text-decoration: underline; }
+    main { padding: 2rem 0; }
+    .card { background: #fff; border-top: 4px solid var(--gold); border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1); margin-bottom: 1rem; }
+    h1 { margin-top: 0; }
+    label { display: block; font-weight: bold; margin-top: 0.75rem; }
+    input, textarea, select { display: block; width: 100%; padding: 0.6rem; margin-top: 0.25rem; border: 1px solid #ccc; border-radius: 4px; font: inherit; }
+    button, .btn { display: inline-block; background: var(--black); color: var(--gold); border: none; border-radius: 4px; padding: 0.6rem 1.2rem; font: inherit; font-weight: bold; cursor: pointer; text-decoration: none; margin-top: 1rem; }
+    button:hover, .btn:hover { background: #333; }
+    .btn-gold { background: var(--gold); color: var(--black); }
+    .flashes { list-style: none; padding: 0; }
+    .flashes li { padding: 0.75rem 1rem; border-radius: 4px; margin-bottom: 0.5rem; }
+    .flash-error { background: #fdecea; color: var(--red); border: 1px solid #f5c6cb; }
+    .flash-success { background: #e6f4ea; color: var(--green); border: 1px solid #a3d9a5; }
+    .flash-info { background: #e8f0fe; color: #174ea6; border: 1px solid #aecbfa; }
+    footer { text-align: center; color: #666; font-size: 0.9rem; padding: 1rem 0 2rem; }
+    .muted { color: #666; }
+    .tag { display: inline-block; background: var(--gold); color: var(--black); border-radius: 4px; padding: 0.15rem 0.5rem; font-size: 0.85rem; font-weight: bold; }
+    .event-meta { color: #555; margin: 0.25rem 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="{{ url_for('index') }}">Bowie State &bull; Campus Events</a>
+      <nav>
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('events.list_events') }}">Events</a>
+        {% if session.get('role') in ('organizer', 'admin') %}
+          <a href="{{ url_for('events.new_event') }}">Create event</a>
+        {% endif %}
+        {% if session.get('user_id') %}
+          <a href="{{ url_for('rsvp.my_events') }}">My Events</a>
+          <a href="{{ url_for('auth.dashboard') }}">Dashboard</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}">Log in</a>
+          <a href="{{ url_for('auth.register') }}">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flashes">
+        {% for category, message in messages %}
+          <li class="flash-{{ category }}">{{ message }}</li>
+        {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>Campus Event Management System &mdash; Bowie State University</footer>
+</body>
+</html>

@@ -4,6 +4,7 @@ import os
 from flask import Flask, redirect, session, url_for
 from flask_sqlalchemy import SQLAlchemy
 
+
 db = SQLAlchemy()
 
 
@@ -22,10 +23,14 @@ def create_app(test_config=None):
 
     db.init_app(app)
 
-    from cems import models  # noqa: F401  (registers the User table)
+    from cems import models  # noqa: F401  (registers the User, Event and Registration tables)
     from cems.auth import auth_bp
+    from cems.events import events_bp
+    from cems.rsvp import rsvp_bp
 
     app.register_blueprint(auth_bp)
+    app.register_blueprint(events_bp)
+    app.register_blueprint(rsvp_bp)
 
     with app.app_context():
         db.create_all()

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Welcome, {{ user.name }}</h1>
+  <p>You are logged in as <strong>{{ user.email }}</strong> ({{ user.role }}).</p>
+  <p>
+    <a class="btn" href="{{ url_for('events.list_events') }}">Browse events</a>
+    <a class="btn" href="{{ url_for('rsvp.my_events') }}">My Events</a>
+    {% if session.get('role') in ('organizer', 'admin') %}
+      <a class="btn btn-gold" href="{{ url_for('events.new_event') }}">Create an event</a>
+    {% else %}
+      <span class="muted">You are a student &mdash; ask an admin to make you an organizer if you want to create events.</span>
+    {% endif %}
+  </p>
+  <form method="post" action="{{ url_for('auth.logout') }}">
+    <button type="submit">Log out</button>
+  </form>
+</div>
+{% endblock %}

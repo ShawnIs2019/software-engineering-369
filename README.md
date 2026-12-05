@@ -51,6 +51,12 @@ Campus Event Management System (CEMS) for Bowie State University &mdash; a Flask
 - Editing a rejected event resubmits it as pending.
 - Admins can also see the approval status of their own events on their dashboard.
 
+## Admin user management
+
+- Admins manage users at **/admin/users**: see every account, change a user's role, disable an account, or delete it.
+- Disabled accounts cannot log in, and any session they had open is ended.
+- You cannot change, disable, or delete your own account, or remove the last admin. A user who has organized events cannot be deleted until those events are deleted or reassigned first.
+
 ## RSVP
 
 - Log in, open an event, and click **Register for this event**. You will see a confirmation message, and the event page will show "You're registered".
@@ -63,9 +69,9 @@ Campus Event Management System (CEMS) for Bowie State University &mdash; a Flask
 - `run.py` &mdash; starts the development server (`python run.py`)
 - `cems/` &mdash; the Flask package; the application factory lives in `cems/__init__.py`
 - `cems/auth.py` &mdash; registration, login, logout, and the dashboard
-- `cems/admin.py` &mdash; admin approval queue for events
+- `cems/admin.py` &mdash; admin approval queue for events, and user management
 - `cems/events.py` &mdash; event browsing and management
 - `cems/rsvp.py` &mdash; event registration, my-events, and attendee lists
 - `cems/models.py` &mdash; database models (users, events, registrations)
 - `cems/templates/` &mdash; HTML pages, Bowie State black and gold, mobile-friendly
-- `test_auth.py`, `test_events.py`, `test_rsvp.py`, `test_admin_approval.py` &mdash; tests for auth, events, RSVP, and admin approval
+- `test_auth.py`, `test_events.py`, `test_rsvp.py`, `test_admin_approval.py`, `test_admin_users.py` &mdash; tests for auth, events, RSVP, admin approval, and user management

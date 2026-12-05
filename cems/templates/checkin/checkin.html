@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Check in &mdash; {{ event.title }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Check in: {{ event.title }}</h1>
+  <p class="event-meta">{{ event.starts_at.strftime('%a, %b %d, %Y at %I:%M %p') }} &middot; {{ event.location }}</p>
+  <p><strong>{{ checked_in_count }} checked in of {{ registrations|length }} registered</strong> (capacity {{ event.capacity }}).</p>
+</div>
+{% if registrations %}
+  {% for registration in registrations %}
+  <div class="card">
+    <p><strong>{{ registration.user.name }}</strong> &mdash; {{ registration.user.email }}</p>
+    <p class="muted">Registered {{ registration.created_at.strftime('%b %d, %Y') }}
+    {% if registration.checked_in %}
+      &middot; Checked in {{ registration.checked_in_at.strftime('%b %d, %Y at %I:%M %p') if registration.checked_in_at else '' }}
+    {% endif %}</p>
+    {% if registration.checked_in %}
+      <p><strong>Checked in</strong></p>
+      <form method="post" action="{{ url_for('checkin.undo_check_in', event_id=event.id, registration_id=registration.id) }}">
+        <button type="submit">Undo check-in</button>
+      </form>
+    {% else %}
+      <form method="post" action="{{ url_for('checkin.check_in', event_id=event.id, registration_id=registration.id) }}">
+        <button type="submit">Check in</button>
+      </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="card">
+    <p>No one has registered for this event yet.</p>
+  </div>
+{% endif %}
+<p>
+  <a href="{{ url_for('rsvp.attendees', event_id=event.id) }}">View attendees</a> &middot;
+  <a href="{{ url_for('events.detail', event_id=event.id) }}">Back to event</a>
+</p>
+{% endblock %}

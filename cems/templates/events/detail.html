@@ -3,7 +3,10 @@
 {% block content %}
 <div class="card">
   <h1>{{ event.title }}</h1>
-  <p><span class="tag">{{ event.category }}</span></p>
+  <p><span class="tag">{{ event.category }}</span>
+  {% if event.status != 'approved' %}
+    <span class="tag">{{ event.status }}</span>
+  {% endif %}</p>
   <p class="event-meta">{{ event.starts_at.strftime('%a, %b %d, %Y at %I:%M %p') }}</p>
   <p class="event-meta">{{ event.location }}</p>
   <p class="event-meta">Capacity: {{ event.capacity }} &middot; {{ event.registered_count }} registered &middot; {{ event.spots_left }} spot(s) left</p>
@@ -17,6 +20,8 @@
       </form>
     {% elif event.is_full %}
       <p><strong>This event is full.</strong></p>
+    {% elif event.status != 'approved' %}
+      <p><strong>This event is still waiting for approval.</strong></p>
     {% else %}
       <form method="post" action="{{ url_for('rsvp.register_for_event', event_id=event.id) }}">
         <button type="submit">Register for this event</button>

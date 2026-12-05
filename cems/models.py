@@ -10,6 +10,12 @@ ORGANIZER = "organizer"
 ADMIN = "admin"
 ROLES = (STUDENT, ORGANIZER, ADMIN)
 
+# Event approval states (Requirements FR7).
+EVENT_PENDING = "pending"
+EVENT_APPROVED = "approved"
+EVENT_REJECTED = "rejected"
+EVENT_STATUSES = (EVENT_PENDING, EVENT_APPROVED, EVENT_REJECTED)
+
 # Event categories students can filter by (Requirements FR3).
 CATEGORIES = (
     "Academic",
@@ -61,9 +67,9 @@ class Event(db.Model):
     capacity = db.Column(db.Integer, nullable=False)
     category = db.Column(db.String(50), nullable=False, default="Other")
     organizer_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
-    # "approved" for now, so every event an organizer creates is public.
-    # Admin approval (FR7) will use this same column in a later PR.
-    status = db.Column(db.String(20), nullable=False, default="approved")
+    # New events start as "pending" (FR7). An admin approves them before
+    # they appear in the public event list; rejected events stay hidden.
+    status = db.Column(db.String(20), nullable=False, default=EVENT_PENDING)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
     organizer = db.relationship("User", backref="organized_events")

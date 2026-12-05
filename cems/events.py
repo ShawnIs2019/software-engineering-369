@@ -41,7 +41,7 @@ def can_manage_event(user_id, role, event):
 
 
 def parse_event_form(form):
-    """Validate the event form. Returns (clean_data, errors)."""
+    """Validate the event form. Returns (clean_data, values, errors)."""
     title = form.get("title", "").strip()
     description = form.get("description", "").strip()
     location = form.get("location", "").strip()
@@ -159,7 +159,13 @@ def detail(event_id):
     can_manage = user_id is not None and can_manage_event(
         user_id, session.get("role"), event
     )
-    return render_template("events/detail.html", event=event, can_manage=can_manage)
+    registered = user_id is not None and event.is_registered(user_id)
+    return render_template(
+        "events/detail.html",
+        event=event,
+        can_manage=can_manage,
+        registered=registered,
+    )
 
 
 @events_bp.route("/events/new", methods=["GET", "POST"])

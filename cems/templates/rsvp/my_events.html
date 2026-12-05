@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My Events{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>My Events</h1>
+  <p class="muted">Events you have registered for, soonest first.</p>
+</div>
+{% if registrations %}
+  {% for registration in registrations %}
+  <div class="card">
+    <h2><a href="{{ url_for('events.detail', event_id=registration.event.id) }}">{{ registration.event.title }}</a></h2>
+    <p><span class="tag">{{ registration.event.category }}</span></p>
+    <p class="event-meta">{{ registration.event.starts_at.strftime('%a, %b %d, %Y at %I:%M %p') }} &middot; {{ registration.event.location }}</p>
+    <p class="muted">Registered on {{ registration.created_at.strftime('%b %d, %Y') }}</p>
+    <form method="post" action="{{ url_for('rsvp.cancel_registration', event_id=registration.event.id) }}">
+      <button type="submit">Cancel registration</button>
+    </form>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="card">
+    <p>You haven't registered for any events yet.</p>
+    <p><a class="btn" href="{{ url_for('events.list_events') }}">Browse events</a></p>
+  </div>
+{% endif %}
+{% endblock %}

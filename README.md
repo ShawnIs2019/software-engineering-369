@@ -44,12 +44,20 @@ Campus Event Management System (CEMS) for Bowie State University &mdash; a Flask
   ...     db.session.commit()
   ```
 
+## RSVP
+
+- Log in, open an event, and click **Register for this event**. You will see a confirmation message, and the event page will show "You're registered".
+- Your registered events are listed at **My Events** (`/my-events`), where you can also cancel a registration.
+- Capacity is enforced: once an event is full, nobody else can register, and a student cannot register twice for the same event.
+- Organizers can see who registered for their events at **View attendees** on the event page (`/events/<id>/attendees`).
+
 ## Project layout
 
 - `run.py` &mdash; starts the development server (`python run.py`)
 - `cems/` &mdash; the Flask package; the application factory lives in `cems/__init__.py`
 - `cems/auth.py` &mdash; registration, login, logout, and the dashboard
 - `cems/events.py` &mdash; event browsing and management
-- `cems/models.py` &mdash; database models (users, events, and later registrations)
+- `cems/rsvp.py` &mdash; event registration, my-events, and attendee lists
+- `cems/models.py` &mdash; database models (users, events, registrations)
 - `cems/templates/` &mdash; HTML pages, Bowie State black and gold, mobile-friendly
-- `test_auth.py`, `test_events.py` &mdash; tests for auth and events
+- `test_auth.py`, `test_events.py`, `test_rsvp.py` &mdash; tests for auth, events, and RSVP

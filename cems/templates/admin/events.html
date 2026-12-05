@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Review events{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Review events</h1>
+  <p class="muted">New events wait here until an admin approves them. Only approved events appear in the public event list.</p>
+</div>
+{% if events %}
+  {% for event in events %}
+  <div class="card">
+    <h2><a href="{{ url_for('events.detail', event_id=event.id) }}">{{ event.title }}</a></h2>
+    <p><span class="tag">{{ event.category }}</span> <span class="tag">{{ event.status }}</span></p>
+    <p class="event-meta">{{ event.starts_at.strftime('%a, %b %d, %Y at %I:%M %p') }} &middot; {{ event.location }}</p>
+    <p class="event-meta">Organized by {{ event.organizer.name }} ({{ event.organizer.email }}) &middot; Capacity {{ event.capacity }}</p>
+    <p>{{ event.description }}</p>
+    {% if event.status == 'pending' %}
+    <p>
+      <form method="post" action="{{ url_for('admin.approve_event', event_id=event.id) }}" style="display: inline;">
+        <button type="submit">Approve</button>
+      </form>
+      <form method="post" action="{{ url_for('admin.reject_event', event_id=event.id) }}" style="display: inline;">
+        <button type="submit">Reject</button>
+      </form>
+    </p>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="card">
+    <p>No events to review yet.</p>
+  </div>
+{% endif %}
+{% endblock %}

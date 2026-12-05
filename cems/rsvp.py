@@ -4,6 +4,7 @@ Functional requirements covered here (Requirements.pdf):
   FR4  students register (RSVP) for an event
   FR5  students view the events they registered for
   FR6  organizers view the attendees for their events
+  FR7  only approved events can be registered for
   FR9  confirmation when a student registers (in-app flash message +
        a "You're registered" state on the event page; email sending is
        a planned future feature, see the write-up)
@@ -25,7 +26,7 @@ from sqlalchemy.exc import IntegrityError
 from cems import db
 from cems.auth import login_required
 from cems.events import can_manage_event
-from cems.models import Event, Registration
+from cems.models import EVENT_APPROVED, Event, Registration
 
 rsvp_bp = Blueprint("rsvp", __name__)
 
@@ -35,6 +36,9 @@ rsvp_bp = Blueprint("rsvp", __name__)
 def register_for_event(event_id):
     event = Event.query.get_or_404(event_id)
     user_id = session["user_id"]
+    if event.status != EVENT_APPROVED:
+        flash("This event is still waiting for approval.", "error")
+        return redirect(url_for("events.detail", event_id=event.id))
     if event.is_registered(user_id):
         flash("You're already registered for this event.", "info")
         return redirect(url_for("events.detail", event_id=event.id))

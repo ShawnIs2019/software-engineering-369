@@ -43,6 +43,9 @@
         {% if session.get('role') in ('organizer', 'admin') %}
           <a href="{{ url_for('events.new_event') }}">Create event</a>
         {% endif %}
+        {% if session.get('role') == 'admin' %}
+          <a href="{{ url_for('admin.approval_queue') }}">Admin</a>
+        {% endif %}
         {% if session.get('user_id') %}
           <a href="{{ url_for('rsvp.my_events') }}">My Events</a>
           <a href="{{ url_for('auth.dashboard') }}">Dashboard</a>

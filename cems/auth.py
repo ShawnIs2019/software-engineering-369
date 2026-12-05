@@ -5,7 +5,7 @@ from functools import wraps
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
 from cems import db
-from cems.models import STUDENT, User
+from cems.models import ADMIN, ORGANIZER, STUDENT, Event, User
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -100,4 +100,13 @@ def dashboard():
     if user is None:  # account was deleted while logged in
         session.clear()
         return redirect(url_for("auth.login"))
-    return render_template("dashboard.html", user=user)
+    # Organizers and admins see their own events here, with each event's
+    # approval status, so they can tell what is pending (FR7).
+    my_events = []
+    if user.role in (ORGANIZER, ADMIN):
+        my_events = (
+            Event.query.filter_by(organizer_id=user.id)
+            .order_by(Event.starts_at)
+            .all()
+        )
+    return render_template("dashboard.html", user=user, my_events=my_events)

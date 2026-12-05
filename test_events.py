@@ -3,7 +3,7 @@ import unittest
 from datetime import datetime, timedelta
 
 from cems import create_app, db
-from cems.models import ORGANIZER, STUDENT, Event, User
+from cems.models import EVENT_APPROVED, ORGANIZER, STUDENT, Event, User
 
 PASSWORD = "correct-horse"
 
@@ -57,6 +57,7 @@ class EventsTestCase(unittest.TestCase):
             capacity=100,
             category="Career",
             organizer_id=organizer.id,
+            status=EVENT_APPROVED,
         )
         for key, value in overrides.items():
             setattr(event, key, value)
@@ -114,6 +115,14 @@ class ManageTests(EventsTestCase):
             event = Event.query.filter_by(title="Spring Career Fair").first()
             self.assertIsNotNone(event)
             self.assertEqual(event.organizer_id, self.organizer.id)
+
+    def test_create_sets_event_to_pending(self):
+        self.login("olivia@bowie.edu")
+        self.client.post("/events/new", data=valid_event())
+        with self.app.app_context():
+            event = Event.query.filter_by(title="Spring Career Fair").first()
+            self.assertIsNotNone(event)
+            self.assertEqual(event.status, "pending")
 
     def test_student_cannot_create_event(self):
         self.login("sam@bowie.edu")

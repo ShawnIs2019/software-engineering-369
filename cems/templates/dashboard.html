@@ -12,9 +12,27 @@
     {% else %}
       <span class="muted">You are a student &mdash; ask an admin to make you an organizer if you want to create events.</span>
     {% endif %}
+    {% if session.get('role') == 'admin' %}
+      <a class="btn" href="{{ url_for('admin.approval_queue') }}">Review events</a>
+      <a class="btn" href="{{ url_for('admin.manage_users') }}">Manage users</a>
+    {% endif %}
   </p>
   <form method="post" action="{{ url_for('auth.logout') }}">
     <button type="submit">Log out</button>
   </form>
 </div>
+{% if my_events %}
+<div class="card">
+  <h2>My events</h2>
+  <ul>
+  {% for event in my_events %}
+    <li>
+      <a href="{{ url_for('events.detail', event_id=event.id) }}">{{ event.title }}</a>
+      <span class="muted">&mdash; {{ event.starts_at.strftime('%b %d, %Y at %I:%M %p') }}</span>
+      <span class="tag">{{ event.status }}</span>
+    </li>
+  {% endfor %}
+  </ul>
+</div>
+{% endif %}
 {% endblock %}

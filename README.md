@@ -44,6 +44,25 @@ Campus Event Management System (CEMS) for Bowie State University &mdash; a Flask
   ...     db.session.commit()
   ```
 
+## Admin approval
+
+- New events start as **pending**. They do not appear in the public event list, and students cannot register for them, until an admin approves them.
+- Admins review submissions at **/admin/events**, where pending events are listed first, and approve or reject each one. The organizer can view their own pending event; anyone else gets a 404.
+- Editing a rejected event resubmits it as pending.
+- Admins can also see the approval status of their own events on their dashboard.
+
+## Admin user management
+
+- Admins manage users at **/admin/users**: see every account, change a user's role, disable an account, or delete it.
+- Disabled accounts cannot log in, and any session they had open is ended.
+- You cannot change, disable, or delete your own account, or remove the last admin. A user who has organized events cannot be deleted until those events are deleted or reassigned first.
+
+## Attendance check-in
+
+- Organizers (and admins) can check in registered attendees at **/events/<id>/check-in**, or from the **Check in** link on the event page and the attendees list.
+- The page shows how many people are checked in out of how many registered. Checking in twice does nothing the second time, and **Undo check-in** clears a mistake.
+- Registration confirmations come from `cems/notifications.py`, which builds the subject and body an email would use. No email is sent yet — the same message is shown in the app for now.
+
 ## RSVP
 
 - Log in, open an event, and click **Register for this event**. You will see a confirmation message, and the event page will show "You're registered".
@@ -56,8 +75,11 @@ Campus Event Management System (CEMS) for Bowie State University &mdash; a Flask
 - `run.py` &mdash; starts the development server (`python run.py`)
 - `cems/` &mdash; the Flask package; the application factory lives in `cems/__init__.py`
 - `cems/auth.py` &mdash; registration, login, logout, and the dashboard
+- `cems/admin.py` &mdash; admin approval queue for events, and user management
 - `cems/events.py` &mdash; event browsing and management
 - `cems/rsvp.py` &mdash; event registration, my-events, and attendee lists
+- `cems/checkin.py` &mdash; attendance check-in at events
+- `cems/notifications.py` &mdash; registration confirmation message (email-ready, no sending yet)
 - `cems/models.py` &mdash; database models (users, events, registrations)
 - `cems/templates/` &mdash; HTML pages, Bowie State black and gold, mobile-friendly
-- `test_auth.py`, `test_events.py`, `test_rsvp.py` &mdash; tests for auth, events, and RSVP
+- `test_auth.py`, `test_events.py`, `test_rsvp.py`, `test_admin_approval.py`, `test_admin_users.py`, `test_checkin.py` &mdash; tests for auth, events, RSVP, admin approval, user management, and check-in

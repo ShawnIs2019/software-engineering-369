@@ -3,7 +3,7 @@ import unittest
 from datetime import datetime, timedelta
 
 from cems import create_app, db
-from cems.models import ORGANIZER, STUDENT, Event, Registration, User
+from cems.models import EVENT_APPROVED, ORGANIZER, STUDENT, Event, Registration, User
 
 PASSWORD = "correct-horse"
 
@@ -44,6 +44,7 @@ class RsvpTestCase(unittest.TestCase):
             capacity=capacity,
             category="Career",
             organizer_id=self.organizer.id,
+            status=EVENT_APPROVED,
         )
         for key, value in overrides.items():
             setattr(event, key, value)

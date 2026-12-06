@@ -3,6 +3,7 @@
 Functional requirements covered here (Requirements.pdf):
   FR2  organizers create / edit / delete events
   FR3  students browse, search and filter events by date, category, keyword
+  FR7  new events are pending until an admin approves them
 """
 from datetime import datetime, time, timedelta
 from functools import wraps
@@ -20,7 +21,15 @@ from flask import (
 
 from cems import db
 from cems.auth import login_required
-from cems.models import ADMIN, CATEGORIES, ORGANIZER, Event
+from cems.models import (
+    ADMIN,
+    CATEGORIES,
+    EVENT_APPROVED,
+    EVENT_PENDING,
+    EVENT_REJECTED,
+    ORGANIZER,
+    Event,
+)
 
 events_bp = Blueprint("events", __name__)
 
@@ -115,8 +124,11 @@ def event_form_values(event):
 
 @events_bp.route("/events")
 def list_events():
-    """Browse upcoming events, with keyword / category / date filters (FR3)."""
-    query = Event.query.filter_by(status="approved")
+    """Browse upcoming events, with keyword / category / date filters (FR3).
+
+    Only approved events are public (FR7).
+    """
+    query = Event.query.filter_by(status=EVENT_APPROVED)
     search = request.args.get("q", "").strip()
     category = request.args.get("category", "").strip()
     date_raw = request.args.get("date", "").strip()
@@ -159,6 +171,10 @@ def detail(event_id):
     can_manage = user_id is not None and can_manage_event(
         user_id, session.get("role"), event
     )
+    # A pending or rejected event is not public (FR7): only its organizer
+    # or an admin may view it, so students cannot find it by guessing a URL.
+    if event.status != EVENT_APPROVED and not can_manage:
+        abort(404)
     registered = user_id is not None and event.is_registered(user_id)
     return render_template(
         "events/detail.html",
@@ -181,10 +197,15 @@ def new_event():
                 "events/form.html", event=None, values=values,
                 categories=CATEGORIES, heading="Create an event",
             ), 400
+        # Status defaults to "pending" (FR7): an admin approves it first.
         event = Event(organizer_id=session["user_id"], **data)
         db.session.add(event)
         db.session.commit()
-        flash("Event created.", "success")
+        flash(
+            "Event submitted for approval. An admin will review it "
+            "before it appears in the event list.",
+            "success",
+        )
         return redirect(url_for("events.detail", event_id=event.id))
     return render_template(
         "events/form.html", event=None,
@@ -208,14 +229,21 @@ def edit_event(event_id):
                 "events/form.html", event=event, values=values,
                 categories=CATEGORIES, heading="Edit event",
             ), 400
+        was_rejected = event.status == EVENT_REJECTED
         event.title = data["title"]
         event.description = data["description"]
         event.location = data["location"]
         event.category = data["category"]
         event.starts_at = data["starts_at"]
         event.capacity = data["capacity"]
+        if was_rejected:
+            # Editing a rejected event resubmits it for approval (FR7).
+            event.status = EVENT_PENDING
         db.session.commit()
-        flash("Event updated.", "success")
+        if was_rejected:
+            flash("Event updated and resubmitted for approval.", "success")
+        else:
+            flash("Event updated.", "success")
         return redirect(url_for("events.detail", event_id=event.id))
     return render_template(
         "events/form.html", event=event,

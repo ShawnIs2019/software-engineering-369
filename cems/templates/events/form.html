@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ heading }}</h1>
+  <form method="post">
+    <label for="title">Title</label>
+    <input id="title" name="title" type="text" required value="{{ values.title }}">
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="4">{{ values.description }}</textarea>
+    <label for="starts_at">Date and time</label>
+    <input id="starts_at" name="starts_at" type="datetime-local" required value="{{ values.starts_at }}">
+    <label for="location">Location</label>
+    <input id="location" name="location" type="text" required value="{{ values.location }}">
+    <label for="capacity">Capacity</label>
+    <input id="capacity" name="capacity" type="number" min="1" required value="{{ values.capacity }}">
+    <label for="category">Category</label>
+    <select id="category" name="category">
+      {% for option in categories %}
+        <option value="{{ option }}" {% if option == values.category %}selected{% endif %}>{{ option }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">{% if event %}Save changes{% else %}Create event{% endif %}</button>
+  </form>
+  {% if event %}
+    <p><a href="{{ url_for('events.detail', event_id=event.id) }}">Back to event</a></p>
+  {% else %}
+    <p><a href="{{ url_for('events.list_events') }}">Back to events</a></p>
+  {% endif %}
+</div>
+{% endblock %}

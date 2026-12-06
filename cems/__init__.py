@@ -26,6 +26,7 @@ def create_app(test_config=None):
     from cems import models  # noqa: F401  (registers the User, Event and Registration tables)
     from cems.admin import admin_bp
     from cems.auth import auth_bp
+    from cems.checkin import checkin_bp
     from cems.events import events_bp
     from cems.rsvp import rsvp_bp
 
@@ -33,6 +34,7 @@ def create_app(test_config=None):
     app.register_blueprint(events_bp)
     app.register_blueprint(rsvp_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(checkin_bp)
 
     with app.app_context():
         db.create_all()

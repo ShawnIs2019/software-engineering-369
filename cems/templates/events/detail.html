@@ -33,6 +33,7 @@
   {% if can_manage %}
     <p>
       <a class="btn" href="{{ url_for('rsvp.attendees', event_id=event.id) }}">View attendees</a>
+      <a class="btn" href="{{ url_for('checkin.check_in_page', event_id=event.id) }}">Check in</a>
       <a class="btn" href="{{ url_for('events.edit_event', event_id=event.id) }}">Edit event</a>
     </p>
     <form method="post" action="{{ url_for('events.delete_event', event_id=event.id) }}">

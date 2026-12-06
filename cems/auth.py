@@ -14,10 +14,19 @@ MIN_PASSWORD_LENGTH = 8
 
 
 def login_required(view):
-    """Redirect to the login page if nobody is logged in."""
+    """Redirect to the login page if nobody is logged in.
+
+    Also ends the session if the account was deleted or disabled
+    (FR8) while the user was logged in.
+    """
     @wraps(view)
     def wrapped(*args, **kwargs):
         if session.get("user_id") is None:
+            flash("Please log in to continue.", "error")
+            return redirect(url_for("auth.login"))
+        user = db.session.get(User, session["user_id"])
+        if user is None or not user.is_active:
+            session.clear()
             flash("Please log in to continue.", "error")
             return redirect(url_for("auth.login"))
         return view(*args, **kwargs)
@@ -73,6 +82,11 @@ def login():
         password = request.form.get("password", "")
 
         user = User.query.filter_by(email=email).first()
+        if user is not None and not user.is_active:
+            # Disabled accounts (FR8) cannot log in, even with the
+            # right password.
+            flash("This account has been disabled. Contact an admin.", "error")
+            return render_template("login.html", email=email), 403
         if user is None or not user.check_password(password):
             # Same message for both cases so attackers cannot tell which emails exist.
             flash("Invalid email or password.", "error")
